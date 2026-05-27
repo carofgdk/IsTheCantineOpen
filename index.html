@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="refresh" content="60">
+  <title>Is the cantine open?</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      transition: background-color 0.4s ease;
+      color: #fff;
+    }
+
+    body.open  { background-color: #4caf50; }
+    body.closed { background-color: #f44336; }
+
+    h1 {
+      font-size: clamp(1.4rem, 4vw, 2.4rem);
+      font-weight: 400;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      opacity: 0.9;
+      margin-bottom: 0.5rem;
+    }
+
+    #answer {
+      font-size: clamp(6rem, 28vw, 18rem);
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      text-shadow: 0 4px 24px rgba(0,0,0,0.18);
+    }
+
+    #info {
+      margin-top: 1.5rem;
+      font-size: clamp(0.85rem, 2.2vw, 1.1rem);
+      opacity: 0.75;
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    #progress-section {
+      margin-top: 2rem;
+      width: clamp(200px, 50vw, 420px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    body.open #progress-section { display: flex; }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: rgba(255,255,255,0.3);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: #fff;
+      border-radius: 999px;
+      transition: width 1s linear;
+    }
+
+    #time-left {
+      font-size: clamp(0.8rem, 2vw, 1rem);
+      opacity: 0.75;
+    }
+  </style>
+</head>
+<body>
+  <h1>Is the cantine open?</h1>
+  <div id="answer"></div>
+  <div id="info"></div>
+  <div id="progress-section">
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+    <div id="time-left"></div>
+  </div>
+
+  <script>
+    const DAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+
+    function pad(n) { return String(n).padStart(2, "0"); }
+
+    function check() {
+      const now = new Date();
+      const day = now.getDay();
+      const h   = now.getHours();
+      const m   = now.getMinutes();
+      const totalMinutes = h * 60 + m;
+
+      const isWeekday     = day >= 1 && day <= 5;
+      const isDuringLunch = totalMinutes >= 11 * 60 + 30 && totalMinutes < 14 * 60;
+      const isOpen        = isWeekday && isDuringLunch;
+
+      document.body.className = isOpen ? "open" : "closed";
+      document.getElementById("answer").textContent = isOpen ? "YES" : "NO";
+      document.getElementById("info").innerHTML =
+        `${DAYS[day]}, ${pad(h)}:${pad(m)}<br>Open weekdays 11:30 – 14:00`;
+
+      const OPEN_START = 11 * 60 + 30;  // 690 min
+      const OPEN_END   = 14 * 60;        // 840 min
+      const TOTAL      = OPEN_END - OPEN_START; // 150 min
+      const remaining  = isOpen ? OPEN_END - totalMinutes : 0;
+      const pct        = isOpen ? (remaining / TOTAL) * 100 : 0;
+
+      document.getElementById("progress-fill").style.width = pct + "%";
+
+      if (isOpen) {
+        const rh = Math.floor(remaining / 60);
+        const rm = remaining % 60;
+        document.getElementById("time-left").textContent =
+          rh > 0 ? `${rh}h ${rm}m remaining` : `${rm} min remaining`;
+      }
+    }
+
+    check();
+    setInterval(check, 10000);
+  </script>
+</body>
+</html>
